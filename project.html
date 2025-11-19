@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskMaster Pro – Reduced Version</title>
+
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+  body{background:#eef1f6;padding:30px;}
+  h1{text-align:center;margin-bottom:20px;}
+  .box{max-width:800px;margin:auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.1);}
+  .row{display:flex;gap:10px;margin-bottom:12px;}
+  input,select{flex:1;padding:10px;border:1px solid #bbb;border-radius:6px;}
+  button{padding:10px 18px;border:0;background:#4b7bec;color:#fff;border-radius:6px;cursor:pointer;}
+  button:hover{background:#3867d6;}
+  ul{list-style:none;margin-top:10px;}
+  li{background:#f8faff;padding:12px;border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;border-left:5px solid #4b7bec;}
+  .completed{opacity:.6;text-decoration:line-through;border-left-color:#20bf6b;}
+  .btn{padding:6px 10px;border:0;border-radius:4px;color:#fff;margin-left:5px;cursor:pointer;}
+  .done{background:#20bf6b;}
+  .edit{background:#ffa502;}
+  .del{background:#eb3b5a;}
+  .stats{margin-top:10px;font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<h1>TaskMaster Pro</h1>
+<div class="box">
+
+
+  <div class="row">
+    <input id="name" placeholder="Task name">
+    <input id="date" type="date">
+    <select id="priority">
+      <option>Low</option><option>Medium</option><option>High</option>
+    </select>
+    <button onclick="addTask()">Add</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="row">
+    <select id="fPr" onchange="render()">
+      <option>All</option><option>High</option><option>Medium</option><option>Low</option>
+    </select>
+    <select id="fSt" onchange="render()">
+      <option>All</option><option>Completed</option><option>Pending</option>
+    </select>
+  </div>
+
+  <ul id="list"></ul>
+  <div id="stats" class="stats"></div>
+ 
+
+        
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function save(){ localStorage.setItem("tasks", JSON.stringify(tasks)); }
+
+function addTask(){
+  let name=document.getElementById("name").value.trim();
+  let date=document.getElementById("date").value;
+  let priority=document.getElementById("priority").value;
+  if(!name) return alert("Enter Task");
+
+  tasks.push({name,date,priority,completed:false});
+  save(); render();
+  document.getElementById("name").value="";
+  document.getElementById("date").value="";
+}
+
+function toggle(i){ tasks[i].completed=!tasks[i].completed; save(); render(); }
+function del(i){ tasks.splice(i,1); save(); render(); }
+function edit(i){
+  let t=prompt("Edit task",tasks[i].name);
+  if(t) tasks[i].name=t;
+  save(); render();
+}
+
+function render(){
+  let list=document.getElementById("list");
+  list.innerHTML="";
+
+  let fp=document.getElementById("fPr").value;
+  let fs=document.getElementById("fSt").value;
+
+  tasks.filter(t=>{
+    if(fp!=="All" && t.priority!==fp) return false;
+    if(fs==="Completed" && !t.completed) return false;
+    if(fs==="Pending" && t.completed) return false;
+    return true;
+    let li=document.createElement("li");
+    li.className=t.completed?"completed":"";
+    li.innerHTML=`
+      <div><b>${t.name}</b><br><small>${t.date || "No date"} | ${t.priority}</small></div>
+      <div>
+        <button class="btn done" onclick="toggle(${i})">✓</button>
+        <button class="btn edit" onclick="edit(${i})">✎</button>
+        <button class="btn del" onclick="del(${i})">✕</button>
+      </div>`;
+    list.appendChild(li);
+  });
+
+  document.getElementById("stats").innerText =
+    `Total: ${tasks.length} | Completed: ${tasks.filter(t=>t.completed).length}`;
+}
+
+render();
+</script>
+
+</body>
+</html>
